@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "*/10 * * * *"
   workflow_dispatch:
+    inputs:
+      test_push:
+        description: "폰으로 테스트 알림 보내기"
+        type: boolean
+        default: false
 
 concurrency:
   group: update
@@ -31,6 +36,7 @@ jobs:
         env:
           DATA_DIR: data
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          TEST_PUSH: ${{ inputs.test_push }}
         run: python3 watcher/watch.py
 
       - name: Market collector

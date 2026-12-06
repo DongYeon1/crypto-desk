@@ -94,6 +94,11 @@ def src_usd_prices():
 
 def src_fx():
     try:
+        d = jget('https://query1.finance.yahoo.com/v8/finance/chart/KRW=X?interval=1m&range=1d')['chart']['result'][0]['meta']
+        return {'usdkrw': d['regularMarketPrice'], 'src': '야후 파이낸스 실시간'}
+    except Exception:
+        pass
+    try:
         d = jget('https://quotation-api-cdn.dunamu.com/v1/forex/recent?codes=FRX.KRWUSD')[0]
         return {'usdkrw': d['basePrice'], 'src': '하나은행 고시(두나무)'}
     except Exception:
@@ -129,8 +134,11 @@ def src_etf():
             out.append({'date': dt.datetime.strptime(cells[0], '%d %b %Y').strftime('%Y-%m-%d'),
                         'total': vals.get('Total'), 'IBIT': vals.get('IBIT'), 'FBTC': vals.get('FBTC'), 'GBTC': vals.get('GBTC'),
                         'ARKB': vals.get('ARKB'), 'BITB': vals.get('BITB'), 'BTC': vals.get('BTC')})
-    if not out:
-        raise RuntimeError('farside table not found')
+    if not out or not [o for o in out if o['total'] is not None]:
+        os.makedirs(DATA_DIR, exist_ok=True)
+        i = html.find('IBIT')
+        open(os.path.join(DATA_DIR, 'debug_etf.txt'), 'w').write(f'head={head}\nrows={len(out)} sample={out[-2:]}\n---\n' + html[max(0, i - 3000):i + 6000])
+        raise RuntimeError(f'farside parse failed: head={head and head[:4]}... rows={len(out)}')
     out = [o for o in out if o['total'] is not None]
     return {'unit': 'US$m', 'rows': out[-25:]}
 
@@ -178,7 +186,11 @@ def src_m2(prev):
 def altseason(top):
     """자체 계산 근사치: 스테이블·래핑 제외 상위 50개 중 30일 수익률이 BTC보다 높은 비율."""
     btc = next(r for r in top if r['id'] == 'bitcoin')['c30']
-    alts = [r for r in top if r['id'] != 'bitcoin' and r['sym'].lower() not in STABLES and r['id'] not in STABLES and r['c30'] is not None][:50]
+    def pegged(r):  # 스테이블코인·금·RWA처럼 가격이 고정된 자산 제외
+        sym = r['sym'].lower()
+        return (sym in STABLES or r['id'] in STABLES or 'usd' in sym or 'eur' in sym or
+                (abs(r.get('c24') or 0) < 0.5 and abs(r.get('c7') or 0) < 1.5 and abs(r.get('c30') or 0) < 4))
+    alts = [r for r in top if r['id'] != 'bitcoin' and not pegged(r) and r['c30'] is not None][:50]
     beat = sum(1 for r in alts if r['c30'] > btc)
     return {'value': round(beat / len(alts) * 100), 'n': len(alts), 'basis': '30일', 'btc30': btc}
 

@@ -168,6 +168,8 @@ def main():
     for ev in moved:
         notify('사토시 추정 코인 이동 감지',
                f"{ev['btc']:,.2f} BTC · 블록 #{ev['height']:,}\nPatoshi 블록 {', '.join(str(i['patoshiHeight']) for i in ev['inputs'][:5])}\nhttps://mempool.space/tx/{ev['txid']}")
+    if os.environ.get('TEST_PUSH') == 'true':
+        notify('크립토 데스크 알림 테스트', f"감시기 정상 작동 · 확인 블록 #{st['checkedHeight']:,} · 감시 물량 {st['watchedBtc']:,.0f} BTC", priority='default', tags='white_check_mark')
     out = os.environ.get('GITHUB_OUTPUT')
     if out and moved:
         with open(out, 'a') as f:
