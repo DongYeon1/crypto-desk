@@ -81,6 +81,10 @@ svg text{font:11px "Pretendard Variable",system-ui,sans-serif;fill:var(--mute)}
 .links a{display:block;text-decoration:none;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 11px;font-size:14px;font-weight:600}
 .links a small{display:block;font-weight:400;color:var(--mute);font-size:12px;margin-top:1px}
 .links a:active{transform:scale(.98)}
+tr.mine td{background:color-mix(in srgb,#f7931a 12%,transparent)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;font-weight:600;margin:-4px 0 6px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:4px}
+.legend small{font-weight:400;color:var(--mute);margin-left:4px}
 .err{font-size:12px;color:var(--alert)}
 .tv{height:300px;border-radius:10px;overflow:hidden}
 input.search{width:100%;font:16px inherit;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:8px}
@@ -128,9 +132,9 @@ input.search{width:100%;font:16px inherit;padding:9px 11px;border-radius:10px;bo
     <section class="card" id="kimpCard"><h3>김치 프리미엄</h3><div class="cap" id="kimpCap">업비트 원화가 ÷ (코인베이스 달러가 × 환율)</div><div id="kimp"></div></section>
     <section class="card span2" id="etfCard"><h3>비트코인 현물 ETF 순유입</h3><div class="cap" id="etfCap">Farside · 백만 달러</div><div class="fig" id="etfFig" style="height:200px"></div><div class="scroll" style="margin-top:10px"><table id="etf"></table></div></section>
     <section class="card span2 span3" id="heatCard"><h3>비트코인 월간 수익률</h3><div class="cap" id="heatCap">월말 종가 기준 %</div><div class="scroll"><table class="heat" id="heat"></table></div></section>
-    <section class="card span2l" id="m2Card"><h3>미국 M2 vs 비트코인</h3><div class="cap">월별 · 비트코인은 로그 눈금 · 글로벌 M2는 아래 바로가기(BitcoinCounterFlow)</div><div class="fig" id="m2Fig" style="height:240px"></div></section>
+    <section class="card span2l" id="m2Card"><h3>미국 M2 vs 비트코인</h3><div class="cap">월별 · 글로벌 M2는 아래 바로가기(BitcoinCounterFlow)</div><div class="legend"><span><i style="background:var(--mute)"></i>미국 M2 <small>왼쪽 눈금 · 조 달러</small></span><span><i style="background:#f7931a"></i>비트코인 가격 <small>오른쪽 눈금 · 로그</small></span></div><div class="fig" id="m2Fig" style="height:240px"></div></section>
     <section class="card" id="domCard"><h3>비트코인 도미넌스</h3><div class="cap">TradingView CRYPTOCAP:BTC.D</div><div class="tv" id="tvDom"></div></section>
-    <section class="card span2 span3" id="topCard"><h3>시가총액 순위</h3><div class="cap" id="topCap">코인게코 상위 100 · 달러</div><input class="search" id="q" placeholder="코인 이름·심볼 검색" autocomplete="off"><div class="scroll"><table id="top"></table></div><button class="more" id="moreBtn">100위까지 보기</button></section>
+    <section class="card span2 span3" id="topCard"><h3>시가총액 순위</h3><div class="cap" id="topCap">코인게코 상위 200 · 달러</div><input class="search" id="q" placeholder="코인 이름·심볼 검색" autocomplete="off"><div class="scroll"><table id="top"></table></div><button class="more" id="moreBtn">200위까지 보기</button></section>
     <section class="card span2 span3" id="linkCard"><h3>바로가기</h3><div class="cap">데이터를 직접 가져올 수 없는 차트는 원본으로 엽니다</div><div class="links" id="links"></div></section>
   </div>
   <p class="mute" style="font-size:12px;margin-top:18px">개인용 대시보드 · 투자 조언 아님 · 서버 데이터는 약 10분 간격(깃허브 액션 일정에 따라 지연될 수 있음), 원화 시세와 최신 블록은 화면이 열려 있는 동안 실시간 갱신</p>
@@ -259,9 +263,9 @@ function renderM2(){
 
 function renderTop(){
   const top=st.market?.top||[];const q=$('q').value.trim().toLowerCase();
-  let rows=q?top.filter(r=>r.name.toLowerCase().includes(q)||r.sym.toLowerCase().includes(q)):top.slice(0,st.showAll?100:20);
+  let rows=q?top.filter(r=>r.name.toLowerCase().includes(q)||r.sym.toLowerCase().includes(q)):top.slice(0,st.showAll?200:20);
   $('moreBtn').hidden=!!q||st.showAll;
-  $('top').innerHTML='<thead><tr><th>코인</th><th>가격</th><th>24시간</th><th>7일</th><th>시총</th></tr></thead><tbody>'+rows.map(r=>`<tr><td><div class="coin"><span class="rank">${esc(r.rank)}</span>${r.img?`<img src="${esc(r.img)}" alt="" loading="lazy">`:''}<b>${esc(r.sym)}</b></div></td><td class="num">${usdBig(r.price)}</td><td>${pct(r.c24,1)}</td><td>${pct(r.c7,1)}</td><td class="num">${usdBig(r.mcap)}</td></tr>`).join('')+'</tbody>';
+  $('top').innerHTML='<thead><tr><th>코인</th><th>가격</th><th>24시간</th><th>7일</th><th>시총</th></tr></thead><tbody>'+rows.map(r=>`<tr${['bitcoin','ethereum','kaia'].includes(r.id)?' class="mine"':''}><td><div class="coin"><span class="rank">${esc(r.rank)}</span>${r.img?`<img src="${esc(r.img)}" alt="" loading="lazy">`:''}<b>${esc(r.sym)}</b></div></td><td class="num">${usdBig(r.price)}</td><td>${pct(r.c24,1)}</td><td>${pct(r.c7,1)}</td><td class="num">${usdBig(r.mcap)}</td></tr>`).join('')+'</tbody>';
 }
 
 const LINKS=[

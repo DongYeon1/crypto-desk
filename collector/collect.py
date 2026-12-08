@@ -40,7 +40,7 @@ def src_global():
 
 
 def src_top():
-    rows = jget('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1'
+    rows = jget('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=200&page=1'
                 '&price_change_percentage=24h,7d,30d')
     return [{'rank': r['market_cap_rank'], 'id': r['id'], 'sym': r['symbol'].upper(), 'name': r['name'], 'img': r.get('image'),
              'price': r['current_price'], 'mcap': r['market_cap'], 'vol': r.get('total_volume'),
@@ -131,6 +131,7 @@ def src_etf():
             continue
         if head and re.match(r'^\d{1,2} \w{3} \d{4}$', cells[0]):
             vals = dict(zip(head[1:], [num(c) for c in cells[1:]]))
+            vals['Total'] = num(cells[-1])  # Farside 합계 열은 머리글이 비어 있음(마지막 열)
             out.append({'date': dt.datetime.strptime(cells[0], '%d %b %Y').strftime('%Y-%m-%d'),
                         'total': vals.get('Total'), 'IBIT': vals.get('IBIT'), 'FBTC': vals.get('FBTC'), 'GBTC': vals.get('GBTC'),
                         'ARKB': vals.get('ARKB'), 'BITB': vals.get('BITB'), 'BTC': vals.get('BTC')})
