@@ -1,0 +1,37 @@
+name: verify-watchlist
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check every Patoshi coinbase output against the live chain
+        run: python3 watcher/verify_baseline.py watcher/patoshi-blocks.csv
+      - name: Save report (and any added coins) to main
+        run: |
+          git config user.name "crypto-desk bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull -q --rebase origin main || true
+          git add watcher/verify_report.json watcher/patoshi_watch.json
+          git commit -q -m "verify watchlist $(date -u +%FT%TZ)" || echo "nothing to commit"
+          git push -q origin HEAD:main
+      - name: Push alert if the watch list was wrong
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          r = json.load(open('watcher/verify_report.json'))
+          t = os.environ.get('NTFY_TOPIC', '')
+          msg = f"검증 {r['checked']}/{r['attributed']}개 · 누락 {len(r['missingFromWatch'])} · 이미이동 {len(r['spentButWatched'])} · 오류 {r['errorCount']}"
+          body = json.dumps({'topic': t, 'title': '감시 목록 검증 ' + ('통과' if r['ok'] else '이상 있음'), 'message': msg, 'priority': 3 if r['ok'] else 4}).encode()
+          if t: urllib.request.urlopen(urllib.request.Request('https://ntfy.sh/', data=body, headers={'Content-Type': 'application/json'}), timeout=30)
+          print(msg)
+          PY

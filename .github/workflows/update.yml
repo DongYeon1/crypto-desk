@@ -64,3 +64,24 @@ jobs:
         run: |
           gh issue create --title "사토시 추정 코인 이동 ${{ steps.watch.outputs.moved }}건 감지" \
             --body "data 브랜치의 watch_state.json events와 실행 로그를 확인하세요: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
+      # 실행이 실패하면(사이트 장애, 파싱 오류 등) 조용히 멈추지 않고 폰으로 알린다
+      - name: Alert on failure
+        if: failure()
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          python3 -c "
+          import json,os,urllib.request
+          t=os.environ.get('NTFY_TOPIC','')
+          b=json.dumps({'topic':t,'title':'감시기 실행 실패','message':'${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}','priority':4,'tags':['warning']}).encode()
+          t and urllib.request.urlopen(urllib.request.Request('https://ntfy.sh/',data=b,headers={'Content-Type':'application/json'}),timeout=30)
+          "
+
+      # 외부 생존 신호(선택): HEALTHCHECK_URL 비밀값이 있으면 매 실행마다 신호를 보낸다.
+      # 신호가 끊기면(타이머·GitHub 장애·토큰 만료) healthchecks.io가 대신 알려준다.
+      - name: Heartbeat
+        if: success()
+        env:
+          HC: ${{ secrets.HEALTHCHECK_URL }}
+        run: '[ -z "$HC" ] || curl -fsS -m 20 --retry 3 "$HC" > /dev/null'
