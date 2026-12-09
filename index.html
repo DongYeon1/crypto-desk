@@ -159,7 +159,7 @@ function renderVault(){
   const w=st.watch,m=st.market;const v=$('vault');
   if(!w){$('vTitle').textContent='감시기 데이터 없음';$('vSub').textContent='첫 실행 전이거나 불러오기 실패';return}
   const ev=w.events||[];const tip=st.tip||w.tip;const lag=tip?tip-w.checkedHeight:null;
-  const stale=(Date.now()-new Date(w.checkedAt))/6e4>90;
+  const stale=(Date.now()-new Date(w.checkedAt))/6e4>30;
   v.classList.toggle('alarm',ev.length>0);
   $('sealGlyph').textContent=ev.length?'!':'₿';
   $('vTitle').textContent=ev.length?`이동 감지 ${ev.length}건`:'봉인 유지 · 이동 없음';
