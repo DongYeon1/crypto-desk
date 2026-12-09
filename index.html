@@ -168,7 +168,7 @@ function renderVault(){
     [fmt(w.watchedBtc,0)+' BTC','감시 중인 미이동 물량'],
     [krw?krwBig(w.watchedBtc*krw)+'원':'–','현재 원화 가치'],
     [fmt(w.watchedBlocks)+'개','감시 중인 블록 보상'],
-    ['#'+fmt(w.checkedHeight),'확인한 블록'+(lag!=null?` · 최신까지 ${fmt(lag)}개`:'')]
+    [lag==null?'–':lag<=0?'지연 없음':`${fmt(lag)}블록 · 약 ${fmt(lag*10)}분`,`감시 지연 · 마지막 확인 #${fmt(w.checkedHeight)} (${ago(w.checkedAt)})`]
   ].map(([b,s])=>`<div><b class="num">${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
   $('vEvents').innerHTML=ev.slice(-5).reverse().map(e=>`<div class="ev"><b class="num">${esc(fmt(e.btc,2))} BTC</b> · 블록 #${esc(fmt(e.height))} · ${esc(ago(e.detectedAt))}<br><span style="opacity:.8">Patoshi 블록 ${esc(e.inputs.slice(0,6).map(i=>i.patoshiHeight).join(', '))}${e.inputs.length>6?' 외':''}</span><br><a href="https://mempool.space/tx/${encodeURIComponent(e.txid)}" target="_blank" rel="noopener">거래 보기 →</a></div>`).join('');
 }
