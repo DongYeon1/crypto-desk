@@ -3,6 +3,9 @@ name: build-early-watchlist
 # 한 번만 쓰는 작업: 초기 채굴자 P2PK 감시 목록을 만든다. 6시간 제한이 있어 끝날 때까지 스스로 이어서 실행한다.
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [watcher/build_early.py, .github/workflows/build-early.yml]
 
 permissions:
   contents: write
