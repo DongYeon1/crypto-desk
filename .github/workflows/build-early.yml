@@ -1,0 +1,51 @@
+name: build-early-watchlist
+
+# 한 번만 쓰는 작업: 초기 채굴자 P2PK 감시 목록을 만든다. 6시간 제한이 있어 끝날 때까지 스스로 이어서 실행한다.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: build-early
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build (resumable)
+        id: b
+        env:
+          BUDGET_MIN: "290"
+        run: python3 watcher/build_early.py
+      - name: Save progress to main
+        if: always()
+        run: |
+          git config user.name "crypto-desk bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add watcher/early_p2pk.json
+          git commit -q -m "early P2PK watchlist progress $(date -u +%FT%TZ)" || exit 0
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main
+      - name: Continue if not finished
+        if: steps.b.outputs.done == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run build-early.yml --ref main
+      - name: Notify when finished
+        if: steps.b.outputs.done == 'true'
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          m = json.load(open('watcher/early_p2pk.json'))['meta']
+          t = os.environ.get('NTFY_TOPIC', '')
+          b = json.dumps({'topic': t, 'title': '초기 채굴자 감시 목록 완성', 'message': f"{m['range']} · 출력 {m['outputs']:,}개 · {m['btcTotal']:,.0f} BTC (이미 쓰인 것 포함)", 'priority': 3}).encode()
+          if t: urllib.request.urlopen(urllib.request.Request('https://ntfy.sh/', data=b, headers={'Content-Type': 'application/json'}), timeout=30)
+          PY

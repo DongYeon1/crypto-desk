@@ -120,7 +120,7 @@ input.search{width:100%;font:16px inherit;padding:9px 11px;border-radius:10px;bo
   </div>
   <div class="vstats" id="vStats"></div>
   <div class="events" id="vEvents"></div>
-  <div class="note">Patoshi 패턴(세르히오 러너 발견)으로 사토시가 채굴했다고 추정되는 블록의 보상 코인입니다. "사토시가 옮겼다"가 아니라 "그 코인이 쓰였다"를 감지합니다. 새 블록을 원본 그대로 받아 모든 입력을 직접 대조하며, 10분마다 확인합니다.</div>
+  <div class="note">Patoshi 패턴(세르히오 러너 발견)으로 사토시가 채굴했다고 추정되는 블록의 보상 코인입니다. "사토시가 옮겼다"가 아니라 "그 코인이 쓰였다"를 감지합니다. 새 블록을 원본 그대로 받아 모든 입력을 직접 대조하며, 10분마다 확인합니다. 사토시 외 2009~2011년 초기 채굴자의 P2PK 코인도 함께 감시하며, 서로 다른 옛 지갑이 1시간 안에 여러 건 움직이면 "탈취 패턴 의심"으로 긴급 알립니다.</div>
 </div></section>
 
 <main class="wrap">
@@ -157,20 +157,27 @@ async function j(url){const r=await fetch(url+(url.includes('?')?'&':'?')+'t='+M
 function renderVault(){
   const w=st.watch,m=st.market;const v=$('vault');
   if(!w){$('vTitle').textContent='감시기 데이터 없음';$('vSub').textContent='첫 실행 전이거나 불러오기 실패';return}
-  const ev=w.events||[];const tip=st.tip||w.tip;const lag=tip?tip-w.checkedHeight:null;
+  const all=w.events||[];const ev=all.filter(e=>(e.kind||'patoshi')==='patoshi');const early=all.filter(e=>e.kind==='early');
+  const pat=(w.patternAlerts||[]).filter(p=>(Date.now()-new Date(p.at))/864e5<7);
+  const tip=st.tip||w.tip;const lag=tip?tip-w.checkedHeight:null;
   const stale=(Date.now()-new Date(w.checkedAt))/6e4>30;
-  v.classList.toggle('alarm',ev.length>0);
-  $('sealGlyph').textContent=ev.length?'!':'₿';
-  $('vTitle').textContent=ev.length?`이동 감지 ${ev.length}건`:'봉인 유지 · 이동 없음';
+  const alarm=ev.length>0||pat.length>0;
+  v.classList.toggle('alarm',alarm);
+  $('sealGlyph').textContent=alarm?'!':'₿';
+  $('vTitle').textContent=pat.length?'탈취 패턴 의심':ev.length?`이동 감지 ${ev.length}건`:'봉인 유지 · 이동 없음';
   $('vSub').innerHTML=stale?'<span style="color:#ffb4a6">감시기 마지막 실행 '+esc(ago(w.checkedAt))+' — 지연 중</span>':'감시기 확인 '+esc(ago(w.checkedAt));
   const krw=m&&m.upbit&&m.upbit.BTC?(st.liveKrw.BTC||m.upbit.BTC.price):null;
+  const early30=early.filter(e=>(Date.now()-new Date(e.detectedAt))/864e5<30);
+  const bips=w.bips||{};const bipTxt=['360','361'].map(n=>bips[n]?`BIP-${n} ${bips[n].status}`:`BIP-${n} –`).join(' · ');
   $('vStats').innerHTML=[
-    [fmt(w.watchedBtc,0)+' BTC','감시 중인 미이동 물량'],
+    [fmt(w.watchedBtc,0)+' BTC','사토시 추정 미이동 물량'],
     [krw?krwBig(w.watchedBtc*krw)+'원':'–','현재 원화 가치'],
-    [fmt(w.watchedBlocks)+'개','감시 중인 블록 보상'],
-    [lag==null?'–':lag<=0?'지연 없음':`${fmt(lag)}블록 · 약 ${fmt(lag*10)}분`,`감시 지연 · 마지막 확인 #${fmt(w.checkedHeight)} (${ago(w.checkedAt)})`]
+    [w.earlyWatched?fmt(w.earlyWatched)+'개':'준비 중',`초기 채굴자 P2PK 출력 감시 · 30일 이동 ${early30.length}건`],
+    [lag==null?'–':lag<=0?'지연 없음':`${fmt(lag)}블록 · 약 ${fmt(lag*10)}분`,`감시 지연 · 마지막 확인 #${fmt(w.checkedHeight)} (${ago(w.checkedAt)})`],
+    [bipTxt,'양자 대응 업그레이드 진행 상태']
   ].map(([b,s])=>`<div><b class="num">${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
-  $('vEvents').innerHTML=ev.slice(-5).reverse().map(e=>`<div class="ev"><b class="num">${esc(fmt(e.btc,2))} BTC</b> · 블록 #${esc(fmt(e.height))} · ${esc(ago(e.detectedAt))}<br><span style="opacity:.8">Patoshi 블록 ${esc(e.inputs.slice(0,6).map(i=>i.patoshiHeight).join(', '))}${e.inputs.length>6?' 외':''}</span><br><a href="https://mempool.space/tx/${encodeURIComponent(e.txid)}" target="_blank" rel="noopener">거래 보기 →</a></div>`).join('');
+  const fu=e=>{const f=e.followups||{};const last=['24','6','1'].find(k=>f[k]);if(!last)return'추적 대기';const x=f[last];return`${last}시간 추적: 보관 ${x.unspent} · 재이동 ${x.moved} · 거래소 추정 ${x.to_service}`};
+  $('vEvents').innerHTML=all.slice(-6).reverse().map(e=>{const isP=(e.kind||'patoshi')==='patoshi';const src=isP?`Patoshi 블록 ${e.inputs.filter(i=>(i.kind||'patoshi')==='patoshi').slice(0,6).map(i=>i.patoshiHeight).join(', ')}`:`초기 채굴자 · 최초 블록 ${Math.min(...e.inputs.map(i=>i.originHeight||1e9))}`;return`<div class="ev"${isP?'':' style="background:rgba(0,0,0,.15)"'}><b class="num">${esc(fmt(e.btc,2))} BTC</b> · ${isP?'사토시 추정':'초기 지갑'} · 블록 #${esc(fmt(e.height))} · ${esc(ago(e.detectedAt))}<br><span style="opacity:.8">${esc(src)} · ${esc(fu(e))}</span><br><a href="https://mempool.space/tx/${encodeURIComponent(e.txid)}" target="_blank" rel="noopener">거래 보기 →</a></div>`}).join('');
 }
 
 function kpi(l,v,s){return`<div class="kpi"><div class="l">${l}</div><div class="v num">${v}</div><div class="s">${s||''}</div></div>`}
