@@ -1,0 +1,96 @@
+head=['', 'IBIT', 'FBTC', 'BITB', 'ARKB', 'BTCO', 'EZBC', 'BRRR', 'HODL', 'BTCW', 'MSBT', 'GBTC', 'BTC', '']
+rows=12 sample=[{'date': '2026-12-04', 'total': None, 'IBIT': -528.4, 'FBTC': 0.0, 'GBTC': -11.3, 'ARKB': 6.7, 'BITB': -10.5, 'BTC': 4.3}, {'date': '2026-12-07', 'total': None, 'IBIT': None, 'FBTC': None, 'GBTC': None, 'ARKB': None, 'BITB': None, 'BTC': None}]
+---
+/div><!-- .menu-modal-inner -->
+
+</div><!-- .menu-modal -->
+
+<main id="site-content">
+
+	
+<article class="post-997 page type-page status-publish hentry" id="post-997">
+
+	
+<header class="entry-header has-text-align-center header-footer-group">
+
+	<div class="entry-header-inner section-inner medium">
+
+		<h1 class="entry-title">Bitcoin ETF Flow (US$m)</h1>
+	</div><!-- .entry-header-inner -->
+
+</header><!-- .entry-header -->
+
+	<div class="post-inner thin ">
+
+		<div class="entry-content">
+
+			
+<figure>
+<table class="etf">
+<thead>
+	<tr bgcolor="#eaeffa">
+    <th><span class="tabletext">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></th>
+    <th><div align="center"><a href="" class="grow"><img decoding="async" src="/images/etf/blackrock.jpg" alt="Blackrock" width="32" height="15"></a></div></th>
+	<th><div align="center"><a href="" class="grow"><img decoding="async" src="/images/etf/fidelity.jpg" alt="Fidelity" width="32" height="15"></a></div></th>
+	<th><div align="center"><a href="" class="grow"><img decoding="async" src="/images/etf/bitwise.jpg" alt="Bitwise" width="32" height="15"></a></div></th>
+	<th><div align="center"><a href="" class="grow"><img loading="lazy" decoding="async" src="/images/etf/ark.jpg" alt="Ark" width="32" height="15"></a></div></th>
+	<th><div align="center"><a href="" class="grow"><img loading="lazy" decoding="async" src="/images/etf/invesco.jpg" alt="Invesco" width="32" height="15"></a></div></th>
+	<th><div align="center"><a href="" class="grow"><img loading="lazy" decoding="async" src="/images/etf/franklin.jpg" alt="Franklin" width="32" height="15"></a></div></th>
+	<th><div align="center"><a href="" class="grow"><img loading="lazy" decoding="async" src="/images/etf/valkyrie.jpg" alt="Valkyrie" width="32" height="15"></a></div></th>
+	<th><div align="center"><a href="" class="grow"><img loading="lazy" decoding="async" src="/images/etf/vaneck.jpg" alt="VanEck" width="32" height="15"></a></div></th>
+	<th><div align="center"><a href="" class="grow"><img loading="lazy" decoding="async" src="/images/etf/wtree.jpg" alt="WTree" width="32" height="15"></a></div></th>
+	<th><div align="center"><a href="" class="grow"><img loading="lazy" decoding="async" src="/images/etf/ms.jpg" alt="MS" width="32" height="15"></a></div></th>
+	<th><div align="center"><a href="" class="grow"><img loading="lazy" decoding="async" src="/images/etf/grayscale.jpg" alt="Grayscale" width="32" height="15"></a></div></th>
+	<th><div align="center"><a href="" class="grow"><img loading="lazy" decoding="async" src="/images/etf/grayscale.jpg" alt="Grayscale" width="32" height="15"></a></div></th>
+	<th><div align="right"><span class="tabletext">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Total</span></div></th>
+</tr>
+<tr bgcolor="#eaeffa">
+    <th><span class="tabletext"></span></th>
+    <th><div align="right"><span class="tabletext">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IBIT</span></div></th>
+	<th><div align="right"><span class="tabletext">&nbsp;&nbsp;FBTC</span></div></th>
+	<th><div align="right"><span class="tabletext">&nbsp;&nbsp;&nbsp;BITB</span></div></th>
+	<th><div align="right"><span class="tabletext">&nbsp;&nbsp;ARKB</span></div></th>
+	<th><div align="right"><span class="tabletext">BTCO</span></div></th>
+	<th><div align="right"><span class="tabletext">EZBC</span></div></th>
+	<th><div align="right"><span class="tabletext">BRRR</span></div></th>
+	<th><div align="right"><span class="tabletext">HODL</span></div></th>
+	<th><div align="right"><span class="tabletext">BTCW</span></div></th>
+	<th><div align="right"><span class="tabletext">MSBT</span></div></th>
+	<th><div align="right"><span class="tabletext">&nbsp;&nbsp;&nbsp;&nbsp;GBTC</span></div></th>
+	<th><div align="right"><span class="tabletext">&nbsp;&nbsp;&nbsp;&nbsp;BTC</span></div></th>
+	<th><div align="right"><span class="tabletext"></span></div></th>
+</tr>
+<tr bgcolor="#eaeffa">
+    <th><span class="tabletext">Fee</span></th>
+    <th><div align="right"><span class="tabletext">0.25%</span></div></th>
+	<th><div align="right"><span class="tabletext">0.25%</span></div></th>
+	<th><div align="right"><span class="tabletext">0.20%</span></div></th>
+	<th><div align="right"><span class="tabletext">0.21%</span></div></th>
+	<th><div align="right"><span class="tabletext">0.25%</span></div></th>
+	<th><div align="right"><span class="tabletext">0.19%</span></div></th>
+	<th><div align="right"><span class="tabletext">0.25%</span></div></th>
+	<th><div align="right"><span class="tabletext">0.20%</span></div></th>
+	<th><div align="right"><span class="tabletext">0.25%</span></div></th>
+	<th><div align="right"><span class="tabletext">0.14%</span></div></th>
+	<th><div align="right"><span class="tabletext">1.50%</span></div></th>
+	<th><div align="right"><span class="tabletext">0.15%</span></div></th>
+	<th><div align="right"><span class="tabletext"></span></div></th>
+</tr>
+</thead>
+<tbody>            
+
+  
+            <tr> 
+                <td><span class="tabletext">19 Nov 2026</span></td>
+                <td><div align="right"><span class="tabletext"><span class="redFont">(541.1)</span></span></div></td><td><div align="right"><span class="tabletext"><span class="redFont">(45.9)</span></span></div></td><td class="zero-flow"><div align="right"><span class="tabletext">0.0</span></div></td><td><div align="right"><span class="tabletext"><span class="redFont">(31.3)</span></span></div></td><td class="zero-flow"><div align="right"><span class="tabletext">0.0</span></div></td><td class="zero-flow"><div align="right"><span class="tabletext">0.0</span></div></td><td class="zero-flow"><div align="right"><span class="tabletext">0.0</span></div></td><td class="zero-flow"><div align="right"><span class="tabletext">0.0</span></div></td><td><div align="right"><span class="tabletext">0.3</span></div></td><td><div align="right"><span class="tabletext">49.6</span></div></td><td><div align="right"><span class="tabletext"><span class="redFont">(13.9)</span></span></div></td><td class="zero-flow"><div align="right"><span class="tabletext">0.0</span></div></td><td><div align="right"><span class="tabletext"><span class="redFont">(582.3)</span></span></div></td>            </tr>
+      
+            <tr> 
+                <td><span class="tabletext">20 Nov 2026</span></td>
+                <td><div align="right"><span class="tabletext"><span class="redFont">(544.7)</span></span></div></td><td><div align="right"><span class="tabletext"><span class="redFont">(72.4)</span></span></div></td><td><div align="right"><span class="tabletext"><span class="redFont">(7.0)</span></span></div></td><td class="zero-flow"><div align="right"><span class="tabletext">0.0</span></div></td><td class="zero-flow"><div align="right"><span class="tabletext">0.0</span></div></td><td><div align="right"><span class="tabletext"><span class="redFont">(1.7)</span></span></div></td><td class="zero-flow"><div align="right"><span class="tabletext">0.0</span></div></td><td class="zero-flow"><div align="right"><span class="tabletext">0.0</span></div></td><td class="zero-flow"><div align="right"><span class="tabletext">0.0</span></div></td><td><div align="right"><span class="tabletext">2.3</span></div></td><td><div align="right"><span class="tabletext"><span class="redFont">(32.8)</span></span></div></td><td><div align="right"><span class="tabletext"><span class="redFont">(12.9)</span></span></div></td><td><div align="right"><span class="tabletext"><span class="redFont">(669.2)</span></span></div></td>            </tr>
+      
+            <tr> 
+                <td><span class="tabletext">23 Nov 2026</span></td>
+                <td><div align="right"><span class="tabletext"><span class="redFont">(509.3)</span></span></div></td><td><div align="right"><span class="tabletext">13.3</span></div></td><td><div align="right"><span class="tabletext"><span class="redFont">(12.6)</span></span></div></td><td class="zero-flow"><div align="right"><span class="tabletext">0.0</span></div></td><td class="zero-flow"><div align="right"><span class="tabletext">0.0</span></div></td><td class="zero-flow"><div align="right"><span class="tabletext">0.0</span></div></td><td class="zero-flow"><div align="right"><span class="tabletext">0.0</span></div></td><td class="zero-flow"><div align="right"><span class="tabletext">0.0</span></div></td><td class="zero-flow"><div align="right"><span class="tabletext">0.0</span></div></td><td class="zero-flow"><div align="right"><span class="tabletext">0.0</span></div></td><td class="zero-flow"><div align="right"><span class="tabletext">0.0</span></div></td><td><div align="right"><span class="tabletext"><span class="redFont">(61.1)</span></span></div></td><td><div align="right"><span class="tabletext"><span class="redFont">(569.7)</span></span></div></td>            </tr>
+      
+            <tr> 
+                <td><span class=

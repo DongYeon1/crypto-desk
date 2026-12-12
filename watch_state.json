@@ -1,0 +1,25 @@
+{
+ "checkedHeight": 979857,
+ "checkedHash": "00000000000000000000e37a5e2e79b0eb8ca879c60c757f85d0ea7127a14449",
+ "events": [],
+ "tip": 979857,
+ "checkedAt": "2026-12-12T17:50:30Z",
+ "watchedBlocks": 21272,
+ "watchedBtc": 1063602.49,
+ "highConfidenceBtc": 891252.27,
+ "source": "GPoet/patoshi-check dataset v1 (Lerner Patoshi pattern), baseline height 978894",
+ "bips": {
+  "360": {
+   "status": "Draft",
+   "title": "Pay-to-Merkle-Root (P2MR)",
+   "checkedAt": "2026-12-12T17:50:30Z"
+  },
+  "361": {
+   "status": "Draft",
+   "title": "Post Quantum Migration and Legacy Signature Sunset",
+   "checkedAt": "2026-12-12T17:50:30Z"
+  }
+ },
+ "earlyWatched": 4723,
+ "earlyRange": "블록 1~24,135 P2PK (사토시 제외)"
+}
