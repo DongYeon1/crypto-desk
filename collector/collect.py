@@ -118,30 +118,99 @@ def num(s):
         return None
 
 
+ETF_SHOW = ('IBIT', 'FBTC', 'GBTC', 'ARKB', 'BITB', 'BTC')  # 대시보드에 표로 보여 주는 종목
+ETF_DATE_FMTS = ('%d %b %Y', '%d %B %Y', '%b %d %Y', '%b %d, %Y', '%d %B, %Y', '%Y-%m-%d')
+
+
+def _cells(row_html):
+    """<tr> 한 줄에서 <td>/<th> 글자만 뽑는다. 유니코드 마이너스(\u2212)는 '-'로 통일."""
+    out = []
+    for c in re.findall(r'<t[hd][^>]*>(.*?)</t[hd]>', row_html, re.S):
+        t = re.sub(r'<[^>]+>', '', c).replace('&nbsp;', ' ').replace('\u2212', '-').strip()
+        out.append(re.sub(r'\s+', ' ', t))
+    return out
+
+
+def _etf_date(s):
+    """표 첫 칸이 날짜면 date로. 날짜가 아니면(머리글·Fee·Total 요약 줄) None."""
+    for f in ETF_DATE_FMTS:
+        try:
+            return dt.datetime.strptime(s, f).date()
+        except ValueError:
+            pass
+    return None
+
+
 def src_etf():
-    html = fetch('https://farside.co.uk/btc/')
-    rows = re.findall(r'<tr[^>]*>(.*?)</tr>', html, re.S)
-    head, out = None, []
-    for r in rows:
-        cells = [re.sub(r'<[^>]+>', '', c).replace('&nbsp;', ' ').strip() for c in re.findall(r'<t[hd][^>]*>(.*?)</t[hd]>', r, re.S)]
-        if not cells:
+    """Farside 비트코인 현물 ETF 일별 순유입 표를 읽는다.
+
+    표 구조(2026-12 기준): 1행 로고 + 마지막 칸 'Total' / 2행 티커 이름(마지막 칸 빈칸) / 3행 Fee / 이후 날짜별 행.
+    예전에는 합계를 '마지막 칸'으로, 종목을 '티커 머리글과 순서대로 zip'으로 읽어서
+    ① 열이 하나 늘거나 빈칸이 끼면 합계가 통째로 None이 되고(2026-12-08 실패 원인)
+    ② 머리글과 값의 칸 수가 어긋나면 엉뚱한 종목에 값이 붙었다.
+    지금은 머리글에서 'Total' 칸 번호를 찾아 쓰고, 티커도 같은 칸 번호로 맞춘다.
+    """
+    html = None
+    for attempt in range(2):  # 응답이 잘리거나 일시적으로 다른 페이지가 오면 한 번 더
+        try:
+            html = fetch('https://farside.co.uk/btc/')
+        except Exception:
+            if attempt:
+                raise
+            time.sleep(3)
             continue
-        if head is None and 'IBIT' in cells:
-            head = cells
-            continue
-        if head and re.match(r'^\d{1,2} \w{3} \d{4}$', cells[0]):
-            vals = dict(zip(head[1:], [num(c) for c in cells[1:]]))
-            vals['Total'] = num(cells[-1])  # Farside 합계 열은 머리글이 비어 있음(마지막 열)
-            out.append({'date': dt.datetime.strptime(cells[0], '%d %b %Y').strftime('%Y-%m-%d'),
-                        'total': vals.get('Total'), 'IBIT': vals.get('IBIT'), 'FBTC': vals.get('FBTC'), 'GBTC': vals.get('GBTC'),
-                        'ARKB': vals.get('ARKB'), 'BITB': vals.get('BITB'), 'BTC': vals.get('BTC')})
-    if not out or not [o for o in out if o['total'] is not None]:
-        os.makedirs(DATA_DIR, exist_ok=True)
-        i = html.find('IBIT')
-        open(os.path.join(DATA_DIR, 'debug_etf.txt'), 'w').write(f'head={head}\nrows={len(out)} sample={out[-2:]}\n---\n' + html[max(0, i - 3000):i + 6000])
-        raise RuntimeError(f'farside parse failed: head={head and head[:4]}... rows={len(out)}')
-    out = [o for o in out if o['total'] is not None]
-    return {'unit': 'US$m', 'rows': out[-25:]}
+        head = total_col = None
+        out, skipped = {}, {}
+        for r in re.findall(r'<tr[^>]*>(.*?)</tr>', html, re.S):
+            cells = _cells(r)
+            if not cells:
+                continue
+            keys = [re.sub(r'\s+', '', c).upper() for c in cells]
+            if head is None and 'IBIT' in keys:
+                head = keys
+                if total_col is None and 'TOTAL' in keys:
+                    total_col = keys.index('TOTAL')
+                continue
+            if total_col is None and 'TOTAL' in keys and _etf_date(cells[0]) is None:
+                total_col = keys.index('TOTAL')
+                continue
+            if head is None:
+                continue
+            d = _etf_date(cells[0])
+            if d is None:
+                continue
+            if len(cells) < len(head):  # 칸이 모자란 행(발행 중이거나 잘린 행)은 버린다
+                skipped[d.isoformat()] = f'{len(cells)}칸 (머리글 {len(head)}칸)'
+                continue
+            vals = {k: num(cells[i]) for i, k in enumerate(head) if k}
+            tcol = total_col if total_col is not None else len(cells) - 1  # 합계 머리글이 사라진 페이지를 위한 예전 방식
+            total = num(cells[tcol])
+            nums = [num(c) for i, c in enumerate(cells) if i not in (0, tcol)]
+            if total is not None and abs(sum(v for v in nums if v is not None) - total) > max(1.5, abs(total) * 0.002):
+                # 종목 칸 합과 합계가 안 맞으면 열이 어긋난 행이므로 합계를 믿지 않는다
+                skipped[d.isoformat()] = f'칸 합 불일치 (total={total})'
+                total = None
+            rec = {'date': d.isoformat(), 'total': total, **{t: vals.get(t) for t in ETF_SHOW}}
+            old = out.get(rec['date'])  # 같은 날짜가 두 번 나오면 합계가 있는 행을 남긴다
+            if old is None or (old['total'] is None and rec['total'] is not None):
+                out[rec['date']] = rec
+        done = [o for o in sorted(out.values(), key=lambda o: o['date']) if o['total'] is not None]
+        if len(done) >= 3:
+            break
+        if attempt == 0:
+            time.sleep(3)
+    debug_path = os.path.join(DATA_DIR, 'debug_etf.txt')
+    if len(done) < 3:
+        i = (html or '').find('IBIT')
+        open(debug_path, 'w').write(f'head={head}\ntotal_col={total_col} rows={len(out)} skipped={skipped} sample={list(out.values())[-2:]}\n---\n'
+                                    + (html or '')[max(0, i - 3000):i + 6000])
+        raise RuntimeError(f'farside parse failed: head={head and head[:4]}... total_col={total_col} rows={len(out)} skipped={skipped}')
+    if os.path.exists(debug_path):
+        os.remove(debug_path)  # 지난 실패 흔적을 data 브랜치에 계속 실어 보내지 않게
+    newest = dt.date.fromisoformat(done[-1]['date'])
+    if (dt.date.today() - newest).days > 8:
+        raise RuntimeError(f'farside rows are stale: newest={done[-1]["date"]}')
+    return {'unit': 'US$m', 'rows': done[-25:]}
 
 
 def src_monthly(prev):
