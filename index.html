@@ -266,11 +266,17 @@ function renderM2(){
   ],{left:38,right:40,xf:d=>d.slice(0,4)});
 }
 
+const MINE_IDS=['bitcoin','ethereum','kaia','hyperliquid'];
 function renderTop(){
   const top=st.market?.top||[];const q=$('q').value.trim().toLowerCase();
-  let rows=q?top.filter(r=>r.name.toLowerCase().includes(q)||r.sym.toLowerCase().includes(q)):top.slice(0,st.showAll?200:20);
+  let rows;
+  if(q){rows=top.filter(r=>r.name.toLowerCase().includes(q)||r.sym.toLowerCase().includes(q));}
+  else{
+    rows=top.slice(0,st.showAll?200:20);
+    if(!st.showAll){const pin=top.find(r=>r.id==='hyperliquid');if(pin&&!rows.some(r=>r.id===pin.id))rows=rows.concat(pin);}
+  }
   $('moreBtn').hidden=!!q||st.showAll;
-  $('top').innerHTML='<thead><tr><th>코인</th><th>가격</th><th>24시간</th><th>7일</th><th>시총</th></tr></thead><tbody>'+rows.map(r=>`<tr${['bitcoin','ethereum','kaia'].includes(r.id)?' class="mine"':''}><td><div class="coin"><span class="rank">${esc(r.rank)}</span>${r.img?`<img src="${esc(r.img)}" alt="" loading="lazy">`:''}<b>${esc(r.sym)}</b></div></td><td class="num">${usdBig(r.price)}</td><td>${pct(r.c24,1)}</td><td>${pct(r.c7,1)}</td><td class="num">${usdBig(r.mcap)}</td></tr>`).join('')+'</tbody>';
+  $('top').innerHTML='<thead><tr><th>코인</th><th>가격</th><th>24시간</th><th>7일</th><th>시총</th></tr></thead><tbody>'+rows.map(r=>`<tr${MINE_IDS.includes(r.id)?' class="mine"':''}><td><div class="coin"><span class="rank">${esc(r.rank)}</span>${r.img?`<img src="${esc(r.img)}" alt="" loading="lazy">`:''}<b>${esc(r.sym)}</b></div></td><td class="num">${usdBig(r.price)}</td><td>${pct(r.c24,1)}</td><td>${pct(r.c7,1)}</td><td class="num">${usdBig(r.mcap)}</td></tr>`).join('')+'</tbody>';
 }
 
 const LINKS=[
